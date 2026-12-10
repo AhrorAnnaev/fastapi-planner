@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaxiGo Ride document",
+  "type": "object",
+  "required": ["passenger_id", "pickup", "destination", "tariff", "status", "created_at"],
+  "properties": {
+    "_id": {"type": "string", "description": "MongoDB ObjectId"},
+    "passenger_id": {"type": "string", "minLength": 1},
+    "driver_id": {"type": ["string", "null"]},
+    "pickup": {"$ref": "#/$defs/geoPoint"},
+    "destination": {"$ref": "#/$defs/geoPoint"},
+    "tariff": {"$ref": "#/$defs/tariffSnapshot"},
+    "status": {"enum": ["requested", "accepted", "arrived", "in_progress", "completed", "cancelled", "payment_failed"]},
+    "idempotency_key": {"type": "string", "minLength": 8},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "status_history": {"type": "array", "items": {"type": "object", "required": ["status", "at"], "properties": {"status": {"type": "string"}, "at": {"type": "string", "format": "date-time"}, "actor_id": {"type": ["string", "null"]}}}}
+  },
+  "$defs": {
+    "geoPoint": {"type": "object", "required": ["latitude", "longitude"], "properties": {"latitude": {"type": "number", "minimum": -90, "maximum": 90}, "longitude": {"type": "number", "minimum": -180, "maximum": 180}, "label": {"type": "string", "maxLength": 250}}},
+    "tariffSnapshot": {"type": "object", "required": ["code", "price"], "properties": {"code": {"type": "string"}, "price": {"type": "number", "minimum": 0}, "currency": {"type": "string", "default": "RUB"}}}
+  }
+}

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxiGo — Прототип интерфейса (ЛР №2)</title>
+<style>
+  :root { --primary:#111827; --accent:#FBBF24; --bg:#F3F4F6; --card:#FFFFFF; --text:#1F2937; --muted:#6B7280; --success:#10B981; --danger:#EF4444; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter', Arial, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding:20px; }
+  h1,h2,h3 { font-family:'Roboto', Arial, sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; }
+  .header { background:var(--primary); color:#fff; padding:16px 20px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .header h1 { font-size:20px; }
+  .badge { background:var(--accent); color:#000; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold; }
+  .card { background:var(--card); border-radius:12px; padding:20px; box-shadow:0 4px 6px rgba(0,0,0,0.06); margin-bottom:14px; }
+  .map { background:#E5E7EB; height:200px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:bold; color:var(--muted); border:2px dashed #9CA3AF; margin:12px 0; }
+  label { font-weight:600; font-size:14px; display:block; margin:10px 0 6px; }
+  input[type="text"] { width:100%; padding:12px; border:1px solid #D1D5DB; border-radius:8px; font-size:15px; }
+  .quick { display:flex; gap:8px; margin:10px 0; }
+  .quick button { flex:1; padding:10px; border:1px solid #D1D5DB; background:#FFFBEB; border-radius:8px; cursor:pointer; font-weight:600; }
+  .tariffs { display:flex; gap:8px; margin:8px 0 14px; }
+  .tariff { flex:1; border:2px solid #E5E7EB; border-radius:8px; padding:10px; text-align:center; cursor:pointer; }
+  .tariff.active { border-color:var(--accent); background:#FFFBEB; }
+  .btn { width:100%; border:none; padding:13px; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; font-family:'Roboto', Arial, sans-serif; }
+  .btn-order { background:var(--accent); color:#000; }
+  .btn-order:disabled { background:#D1D5DB; color:#6B7280; cursor:not-allowed; }
+  .btn-dark { background:var(--primary); color:#fff; }
+  .btn-light { background:#fff; border:1px solid #D1D5DB; color:var(--text); }
+  .btn-success { background:var(--success); color:#fff; }
+  .status { margin-top:10px; font-size:14px; text-align:center; min-height:20px; }
+  .driver { display:flex; gap:12px; align-items:center; background:#F9FAFB; border:1px solid #E5E7EB; border-radius:8px; padding:12px; }
+  .avatar { width:46px; height:46px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; }
+  .hidden { display:none; }
+  .row { display:flex; gap:8px; margin-top:10px; }
+  .row .btn { flex:1; }
+  .logger { background:#111827; color:#E5E7EB; border-radius:12px; padding:16px; }
+  .logger h3 { color:var(--accent); margin-bottom:8px; font-size:16px; }
+  .logger pre { font-size:12px; max-height:180px; overflow:auto; white-space:pre-wrap; }
+  .logger .btns { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .logger .btns button { flex:1; padding:9px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; background:var(--accent); color:#000; font-size:13px; }
+  .stars { font-size:28px; cursor:pointer; letter-spacing:4px; }
+  .stars span { color:#D1D5DB; }
+  .stars span.on { color:var(--accent); }
+  textarea { width:100%; padding:10px; border:1px solid #D1D5DB; border-radius:8px; min-height:64px; font-family:inherit; margin-top:8px; }
+  .nav { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .nav button { flex:1; padding:9px; border:1px solid #D1D5DB; background:#fff; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; }
+  .nav button.on { background:var(--primary); color:#fff; border-color:var(--primary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header"><h1>🚖 TaxiGo</h1><span class="badge">ЛР №2 · прототип</span></div>
+
+  <div class="nav">
+    <button class="on" onclick="showScreen('s-order', this)">1 · Заказ</button>
+    <button onclick="showScreen('s-track', this)">2 · В пути</button>
+    <button onclick="showScreen('s-pay', this)">3 · Оплата</button>
+    <button onclick="showScreen('s-rate', this)">4 · Оценка</button>
+    <button onclick="showScreen('s-driver', this)">5 · Водитель</button>
+  </div>
+
+  <!-- Сценарий 1: Заказ (UC-01) -->
+  <div class="card" id="s-order">
+    <h2>Сценарий 1 · Заказ такси (UC-01)</h2>
+    <div class="map">[ Интерактивная карта ]</div>
+    <label>Куда едем?</label>
+    <input type="text" id="dest" placeholder="ул. Ленина, 5">
+    <div class="quick">
+      <button onclick="quickDest('ул. Ленина, 5 (Домой)')">🏠 Домой</button>
+      <button onclick="quickDest('пр. Октября, 10 (На работу)')">💼 На работу</button>
+    </div>
+    <label>Тариф (по умолчанию — Эконом)</label>
+    <div class="tariffs">
+      <div class="tariff active" data-t="Эконом"><b>Эконом</b><br><span>от 150 ₽</span></div>
+      <div class="tariff" data-t="Комфорт"><b>Комфорт</b><br><span>от 250 ₽</span></div>
+      <div class="tariff" data-t="Бизнес"><b>Бизнес</b><br><span>от 500 ₽</span></div>
+    </div>
+    <button class="btn btn-order" id="orderBtn" disabled>Заказать такси</button>
+    <div class="status" id="orderStatus">Введите адрес</div>
+  </div>
+
+  <!-- Сценарий 2: Отслеживание (UC-02) -->
+  <div class="card hidden" id="s-track">
+    <h2>Сценарий 2 · Отслеживание поездки (UC-02)</h2>
+    <p>ETA: <b>4 мин</b></p>
+    <div class="map">[ Карта: машина едет к вам ]</div>
+    <div class="driver"><div class="avatar">П</div><div><b>Петров А.С.</b> · Kia Rio А123ВС<br><span style="color:#6B7280;">⭐ 4.9</span></div></div>
+    <div class="row">
+      <button class="btn btn-dark" onclick="logEvent('call_driver','success')">📞 Позвонить</button>
+      <button class="btn btn-light" onclick="logEvent('open_chat','success')">💬 Чат</button>
+    </div>
+    <button class="btn btn-light" style="margin-top:8px; color:#EF4444; border-color:#EF4444;" onclick="logEvent('cancel_order','success'); showScreen('s-order')">Отменить заказ</button>
+  </div>
+
+  <!-- Оплата (UC-08) -->
+  <div class="card hidden" id="s-pay">
+    <h2>Оплата поездки (UC-08)</h2>
+    <label><input type="radio" name="pay" checked> Карта •••• 1234</label>
+    <label><input type="radio" name="pay"> Наличные</label>
+    <p style="margin:10px 0;">Итого: <b>250 ₽</b></p>
+    <button class="btn btn-order" onclick="payDone()">Оплатить</button>
+    <div class="status" id="payStatus"></div>
+  </div>
+
+  <!-- Сценарий 3: Оценка (UC-03) -->
+  <div class="card hidden" id="s-rate">
+    <h2>Сценарий 3 · Оценка водителя (UC-03)</h2>
+    <div class="stars" id="stars"><span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span></div>
+    <textarea placeholder="Отзыв (необязательно)..."></textarea>
+    <div class="row">
+      <button class="btn btn-light" onclick="rateDone('пропущена')">Пропустить</button>
+      <button class="btn btn-order" onclick="rateDone('отправлена')">Отправить</button>
+    </div>
+    <div class="status" id="rateStatus"></div>
+  </div>
+
+  <!-- Экран водителя (UC-04) -->
+  <div class="card hidden" id="s-driver">
+    <h2>Экран водителя · Принятие заказа (UC-04)</h2>
+    <p><b>Статус:</b> На линии</p>
+    <div class="driver" style="margin-top:10px;"><div><b>Заказ №104:</b> ул. Пушкина, 12 → Аэропорт<br><span style="color:#6B7280;">Комфорт · 15 км · 650 ₽ · таймер 15 с</span></div></div>
+    <div class="row">
+      <button class="btn btn-success" onclick="logEvent('accept_order','success'); alert('Заказ принят!')">Принять</button>
+      <button class="btn" style="background:#EF4444; color:#fff;" onclick="logEvent('decline_order','success'); alert('Заказ отклонён')">Отклонить</button>
+    </div>
+  </div>
+
+  <!-- Модуль фиксации событий -->
+  <div class="logger">
+    <h3>📋 Модуль фиксации событий (лог-файл)</h3>
+    <p style="font-size:13px; color:#9CA3AF;">Каждое действие пишется в лог. Скачайте лог в нужном формате для анализа времени выполнения.</p>
+    <pre id="logView"></pre>
+    <div class="btns">
+      <button onclick="downloadLog('csv')">⬇ CSV</button>
+      <button onclick="downloadLog('jsonl')">⬇ JSONL</button>
+      <button onclick="downloadLog('txt')">⬇ PLANE TEXT</button>
+      <button onclick="clearLog()" style="background:#374151; color:#fff;">Очистить</button>
+    </div>
+  </div>
+
+  <p style="text-align:center; font-size:13px; color:#6B7280; margin-top:12px;">© 2026 TaxiGo · ЛР №2 · Консоль: F12</p>
+</div>
+
+<script>
+  // ===== Модуль фиксации событий (логгер) =====
+  const LOG = [];
+  const actor = { id: "u_1042", role: "passenger" };
+  const corr = "sess_001";
+  function ts(){ return new Date().toISOString(); }
+  function logEvent(action, outcome, changes){
+    const rec = { timestamp: ts(), actor: actor, action: action, object: { type: "session", id: corr }, outcome: outcome || "success", context: { ip: "192.168.1.10", user_agent: "Chrome/120", correlation_id: corr } };
+    if (changes) rec.changes = changes;
+    LOG.push(rec);
+    console.log("LOG:", JSON.stringify(rec));
+    renderLog();
+    return rec;
+  }
+  function renderLog(){
+    document.getElementById('logView').textContent = LOG.map(r => r.timestamp + "  " + r.action + "  → " + r.outcome).join("\n") || "(лог пуст — выполните действие)";
+  }
+  function clearLog(){ LOG.length = 0; renderLog(); console.info("INFO: лог очищен"); }
+  function downloadLog(fmt){
+    let content = "", name = "taxi_log." + fmt;
+    if (fmt === "csv"){
+      content = "timestamp,actor_id,actor_role,action,object_type,object_id,outcome,changes,context\n" +
+        LOG.map(r => [r.timestamp, r.actor.id, r.actor.role, r.action, r.object.type, r.object.id, r.outcome, r.changes ? JSON.stringify(r.changes).replace(/"/g,'""') : "", JSON.stringify(r.context).replace(/"/g,'""')].join(",")).join("\n");
+    } else if (fmt === "jsonl"){
+      content = LOG.map(r => JSON.stringify(r)).join("\n");
+    } else {
+      content = LOG.map(r => r.timestamp + "\nactor=" + r.actor.id + "\nrole=" + r.actor.role + "\naction=" + r.action + "\nobject=" + r.object.type + ":" + r.object.id + "\noutcome=" + r.outcome + "\nip=192.168.1.10\nua=\"Chrome/120\"\ncorr=" + corr + "\n").join("\n");
+    }
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    console.info("INFO: лог сохранён как " + name);
+  }
+  logEvent("open_app", "success");
+  renderLog();
+
+  // ===== Навигация по экранам =====
+  function showScreen(id, btn){
+    ["s-order","s-track","s-pay","s-rate","s-driver"].forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    document.querySelectorAll(".nav button").forEach(b => b.classList.remove("on"));
+    if (btn) btn.classList.add("on");
+    logEvent("open_screen:" + id, "success");
+  }
+
+  // ===== Сценарий 1: заказ =====
+  const destInput = document.getElementById('dest');
+  const orderBtn = document.getElementById('orderBtn');
+  const orderStatus = document.getElementById('orderStatus');
+  let tariff = "Эконом";
+  function validate(){
+    const ok = destInput.value.trim().length >= 3;
+    orderBtn.disabled = !ok;
+    orderStatus.textContent = ok ? ("Тариф: " + tariff + " · ~250 ₽") : "Введите адрес";
+    orderStatus.style.color = ok ? "#10B981" : "#6B7280";
+  }
+  function quickDest(v){ destInput.value = v; logEvent("quick_select_destination", "success", { destination: v }); validate(); }
+  destInput.addEventListener("input", validate);
+  document.querySelectorAll(".tariff").forEach(el => el.addEventListener("click", () => {
+    document.querySelectorAll(".tariff").forEach(x => x.classList.remove("active"));
+    el.classList.add("active"); tariff = el.dataset.t;
+    logEvent("select_tariff", "success", { tariff: tariff }); validate();
+  }));
+  orderBtn.addEventListener("click", () => {
+    logEvent("click_order", "success", { destination: destInput.value, tariff: tariff });
+    console.warn("WARN: поиск свободных экипажей...");
+    orderStatus.textContent = "Ищем водителя...";
+    setTimeout(() => {
+      logEvent("driver_assigned", "success", { driver: "Петров А.С.", car: "Kia Rio А123ВС", eta_min: 4 });
+      orderStatus.textContent = "Водитель назначен!";
+      orderStatus.style.color = "#10B981";
+      setTimeout(() => showScreen("s-track"), 700);
+    }, 900);
+  });
+
+  // ===== Оплата =====
+  function payDone(){ logEvent("payment", "success", { amount: 250, method: "card" }); document.getElementById('payStatus').textContent = "Оплачено ✓"; document.getElementById('payStatus').style.color = "#10B981"; setTimeout(() => showScreen("s-rate"), 700); }
+
+  // ===== Оценка =====
+  document.querySelectorAll("#stars span").forEach(s => s.addEventListener("click", () => {
+    const v = +s.dataset.v;
+    document.querySelectorAll("#stars span").forEach(x => x.classList.toggle("on", +x.dataset.v <= v));
+    logEvent("set_rating", "success", { stars: v });
+  }));
+  function rateDone(r){ logEvent("submit_rating", "success", { result: r }); document.getElementById('rateStatus').textContent = "Спасибо! Оценка " + r + "."; document.getElementById('rateStatus').style.color = "#10B981"; }
+</script>
+</body>
+</html>
