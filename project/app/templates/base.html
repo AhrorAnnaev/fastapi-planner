@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Planner{% endblock %}</title>
+  <style>
+    :root{font-family:Inter,system-ui,Arial,sans-serif;color:#172033;background:#f1f5f9}
+    *{box-sizing:border-box}body{margin:0}.top{background:#111827;color:white;padding:18px max(calc((100% - 1080px)/2),24px);display:flex;justify-content:space-between;align-items:center}
+    .top a{color:white;text-decoration:none;font-weight:700}.wrap{max-width:1080px;margin:34px auto;padding:0 20px}.grid{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:22px}
+    .card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:22px;box-shadow:0 6px 24px #0f172a0a}input,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;margin:5px 0 14px}textarea{min-height:100px}
+    button,.btn{display:inline-block;border:0;border-radius:8px;background:#2563eb;color:white;padding:10px 15px;font:inherit;text-decoration:none;cursor:pointer}.danger{background:#dc2626}.muted{color:#64748b}.event{border-bottom:1px solid #e2e8f0;padding:14px 0}.actions{display:flex;gap:8px;margin-top:10px}.flash{background:#dcfce7;border:1px solid #86efac;padding:10px;border-radius:8px;margin-bottom:14px}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}.top{padding:16px 20px}}
+  </style>
+</head>
+<body><header class="top"><a href="/ui/events">Planner · Планировщик событий</a><a href="/docs">API / Swagger</a></header>
+<main class="wrap">{% block content %}{% endblock %}</main></body></html>

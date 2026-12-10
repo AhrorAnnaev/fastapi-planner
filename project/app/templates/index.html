@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+    body{font:16px system-ui;background:#f3f4f6;color:#111827;max-width:900px;margin:3rem auto;padding:0 1rem}
+    main{background:#fff;border-radius:14px;padding:2rem;box-shadow:0 5px 24px #11182712}
+    input,textarea,button{font:inherit;padding:.7rem;border:1px solid #cbd5e1;border-radius:8px}
+    form{display:grid;gap:.7rem}button{background:#2563eb;color:#fff;border:0;cursor:pointer}
+    li{padding:.8rem;border-bottom:1px solid #e5e7eb}
+  </style>
+</head>
+<body><main>
+  <h1>{{ title }}</h1>
+  <p>Учебный планировщик мероприятий на FastAPI.</p>
+  <form id="event-form">
+    <label>Название<input name="title" minlength="3" maxlength="120" required></label>
+    <label>Место<input name="location" maxlength="250"></label>
+    <label>Описание<textarea name="description" maxlength="2000"></textarea></label>
+    <button type="submit">Добавить событие</button>
+  </form>
+  <p id="message" role="status"></p>
+  <h2>События</h2><ul id="events"></ul>
+</main>
+<script>
+async function loadEvents(){const r=await fetch('/api/events');const items=await r.json();const ul=document.querySelector('#events');ul.replaceChildren();
+  if(!items.length){ul.innerHTML='<li>Пока событий нет</li>';return;}
+  for(const item of items){const li=document.createElement('li');const strong=document.createElement('strong');strong.textContent=item.title;li.append(strong,document.createTextNode(' — '+(item.location||'место не указано')));if(item.description){li.append(document.createElement('br'),document.createTextNode(item.description));}ul.append(li);}}
+document.querySelector('#event-form').addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));const r=await fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});document.querySelector('#message').textContent=r.ok?'Событие добавлено.':'Проверьте данные формы.';if(r.ok){e.target.reset();await loadEvents();}});loadEvents();
+</script></body></html>

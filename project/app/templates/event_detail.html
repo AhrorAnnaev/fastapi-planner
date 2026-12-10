@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — Planner{% endblock %}
+{% block content %}
+<p><a href="/ui/events">← К списку событий</a></p>
+<section class="card"><h1>Редактирование события</h1>
+  <form method="post" action="/ui/events/{{ event.id }}/edit">
+    <label>Название<input name="title" value="{{ event.title }}" minlength="3" maxlength="120" required></label>
+    <label>Место проведения<input name="location" value="{{ event.location }}" maxlength="250"></label>
+    <label>Описание<textarea name="description" maxlength="2000">{{ event.description }}</textarea></label>
+    <button type="submit">Сохранить изменения</button>
+  </form>
+</section>
+{% endblock %}

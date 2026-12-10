@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}События — Planner{% endblock %}
+{% block content %}
+<h1>Список событий</h1>
+{% if message %}<div class="flash">{{ message }}</div>{% endif %}
+<div class="grid">
+  <section class="card"><h2>Добавить событие</h2>
+    <form method="post" action="/ui/events">
+      <label>Название события<input name="title" placeholder="Например, планёрка команды" minlength="3" maxlength="120" required></label>
+      <label>Место проведения<input name="location" placeholder="Уфа, УУНиТ" maxlength="250"></label>
+      <label>Описание<textarea name="description" maxlength="2000"></textarea></label>
+      <button type="submit">Сохранить событие</button>
+    </form>
+  </section>
+  <section class="card"><h2>Предстоящие события</h2>
+    {% if events %}{% for event in events %}
+      <article class="event"><h3>{{ event.title }}</h3><p class="muted">{{ event.location or 'Место не указано' }}</p><p>{{ event.description }}</p>
+        <div class="actions"><a class="btn" href="/ui/events/{{ event.id }}">Открыть / изменить</a>
+          <form method="post" action="/ui/events/{{ event.id }}/delete"><button class="danger" type="submit">Удалить</button></form></div>
+      </article>
+    {% endfor %}{% else %}<p class="muted">Событий пока нет. Добавьте первое с помощью формы.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
